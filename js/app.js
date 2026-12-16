@@ -13,6 +13,14 @@ const els = {
   preview: $('#preview'),
   downloadBtn: $('#downloadBtn'),
   tryBtn: $('#tryBtn'),
+  shareBtn: $('#shareBtn'),
+  shareDialog: $('#shareDialog'),
+  shareFile: $('#shareFile'),
+  shareFileNote: $('#shareFileNote'),
+  shareCopy: $('#shareCopy'),
+  shareClose: $('#shareClose'),
+  shareSize: $('#shareSize'),
+  toast: $('#toast'),
   drop: $('#drop'),
   file: $('#file'),
   photoMeta: $('#photoMeta'),
@@ -356,6 +364,7 @@ function buildNow() {
   if (!new URLSearchParams(location.search).has('nopreview')) els.preview.srcdoc = html;
   els.downloadBtn.disabled = false;
   els.tryBtn.disabled = false;
+  els.shareBtn.disabled = false;
   const mb = (new Blob([html]).size / 1048576).toFixed(2);
   setStatus(`预览已是最新 · ${mb} MB`, 'ready');
 }
@@ -559,18 +568,7 @@ function wireEvents() {
   });
 
   // 下载 / 试玩
-  els.downloadBtn.addEventListener('click', () => {
-    if (!state.built) return;
-    const blob = new Blob([state.built.html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = outputFileName();
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 5000);
-  });
+  els.downloadBtn.addEventListener('click', downloadCard);
   els.tryBtn.addEventListener('click', () => {
     if (!state.built) return;
     const blob = new Blob([state.built.html], { type: 'text/html;charset=utf-8' });
@@ -578,6 +576,128 @@ function wireEvents() {
     window.open(url, '_blank');
     window.setTimeout(() => URL.revokeObjectURL(url), 60000);
   });
+
+  // 分享
+  $$('[data-share]').forEach((btn) => btn.addEventListener('click', openShare));
+  els.shareFile.addEventListener('click', shareCardFile);
+  els.shareCopy.addEventListener('click', shareSiteLink);
+  els.shareClose.addEventListener('click', closeShare);
+  els.shareDialog.addEventListener('click', (ev) => {
+    if (ev.target === els.shareDialog) closeShare(); // 点遮罩关闭
+  });
+}
+
+/* ─────────────────────────────── 下载与分享 ───────────────────────────── */
+
+function downloadCard() {
+  if (!state.built) return;
+  const blob = new Blob([state.built.html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = outputFileName();
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+/** 当前的贺卡文件（浏览器分享面板需要 File 对象）。 */
+function cardFile() {
+  if (!state.built) return null;
+  return new File([state.built.html], outputFileName(), { type: 'text/html' });
+}
+
+function openShare() {
+  const file = cardFile();
+  const canShareFiles = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+  els.shareFile.disabled = !file;
+  els.shareSize.textContent = file ? (file.size / 1048576).toFixed(2) : '—';
+  els.shareFileNote.textContent = !file
+    ? '先在左边放一张照片、把贺卡做好，就能把文件发出去。'
+    : canShareFiles
+      ? '会打开系统分享面板，微信、邮件、隔空投送都可以。'
+      : '这个浏览器不支持直接分享，点一下会下载文件，你再发给朋友。';
+  if (typeof els.shareDialog.showModal === 'function') {
+    if (!els.shareDialog.open) els.shareDialog.showModal();
+  } else {
+    els.shareDialog.setAttribute('open', '');
+  }
+}
+
+function closeShare() {
+  if (typeof els.shareDialog.close === 'function' && els.shareDialog.open) els.shareDialog.close();
+  else els.shareDialog.removeAttribute('open');
+}
+
+async function shareCardFile() {
+  const file = cardFile();
+  if (!file) return;
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: document.title,
+        text: '给你做了一张会打开的贺卡，点开就能看。',
+      });
+      closeShare();
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return; // 用户取消了分享
+      console.error(err);
+    }
+  }
+  downloadCard();
+  closeShare();
+  toast('这个浏览器不支持直接分享，已下载贺卡文件');
+}
+
+async function shareSiteLink() {
+  const url = location.origin + location.pathname;
+  const ok = await copyText(url);
+  if (ok) {
+    closeShare();
+    toast('网站链接已复制，发给朋友吧');
+  } else {
+    toast('复制失败，请手动复制地址栏里的网址');
+  }
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {
+      // 有些浏览器会拒绝剪贴板权限，用下面的老办法再试一次
+    }
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '-1000px';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (_) {
+    ok = false;
+  }
+  ta.remove();
+  return ok;
+}
+
+let toastTimer = 0;
+function toast(text) {
+  els.toast.textContent = text;
+  els.toast.dataset.show = '';
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    delete els.toast.dataset.show;
+  }, 2800);
 }
 
 function outputFileName() {

@@ -17,6 +17,7 @@
     <span class="brand-name">贺卡工坊<small>Greeting Card Studio</small></span>
   </a>
   <nav class="topbar-links" aria-label="链接">
+    <button type="button" class="topbar-btn" data-share>分享</button>
     <a href="https://github.com/MW-max999/greeting-card-studio" target="_blank" rel="noopener">GitHub</a>
   </nav>
 </header>
@@ -224,6 +225,7 @@
           <span id="statusText">等待照片…</span>
         </div>
         <div class="preview-actions">
+          <button type="button" id="shareBtn" class="btn ghost small" data-share disabled>分享</button>
           <button type="button" id="tryBtn" class="btn ghost small" disabled>新标签页试玩</button>
           <button type="button" id="downloadBtn" class="btn primary" disabled>下载贺卡 HTML</button>
         </div>
@@ -246,7 +248,7 @@
     <details class="howto">
       <summary>做好之后，怎么发给朋友？</summary>
       <ol>
-        <li><strong>直接发文件</strong>：贺卡是一个自包含的 HTML，图片、字体和渲染器都在里面，对方用浏览器打开就能看，离线也行。</li>
+        <li><strong>直接发文件</strong>：点「分享」→「发送贺卡文件」。手机上会打开系统分享面板，微信、邮件都能发；贺卡是一个自包含的 HTML，对方用浏览器打开就能看，离线也行。</li>
         <li><strong>发链接</strong>：把 HTML 传到 GitHub Pages、Netlify Drop 或任意静态托管（改名为 <code>index.html</code> 最方便），把链接发出去。</li>
         <li>打开链接的人点一下卡片（或按 <kbd>O</kbd>）翻开，拖一下（或按 <kbd>T</kbd>）看背面；手机电脑都能玩。</li>
       </ol>
@@ -258,6 +260,41 @@
   <p>贺卡里的 3D 渲染器与制作工艺来自 <a href="https://github.com/annnguyentt/interactive-greeting-card-skill" target="_blank" rel="noopener">Ann Nguyen 的 Interactive Greeting Card</a>（MIT），字体 <a href="https://fonts.google.com/specimen/Caveat" target="_blank" rel="noopener">Caveat</a>（SIL OFL），基于 <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>（MIT）。</p>
   <p class="footer-fine">本页面完全在你的浏览器中运行，不会把你上传的照片或文字发送到任何地方。用着开心就好。</p>
 </footer>
+
+<dialog id="shareDialog" class="share-dialog" aria-labelledby="shareTitle">
+  <button type="button" class="share-x" id="shareClose" aria-label="关闭">×</button>
+  <h2 id="shareTitle">分享这张贺卡</h2>
+  <p class="share-lede">贺卡是一个自包含的 HTML 文件（约 <strong id="shareSize">1.0</strong> MB）：照片、字体和 3D 渲染器都在里面，双击就能看，离线也行。</p>
+
+  <div class="share-actions">
+    <button type="button" id="shareFile" class="share-btn">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.8 18-3.7-7.5L3 9.8 21 3z"/></svg>
+      <span class="share-btn-text">
+        <strong>发送贺卡文件</strong>
+        <small id="shareFileNote">手机上会打开系统分享面板；电脑上会下载文件。</small>
+      </span>
+    </button>
+    <button type="button" id="shareCopy" class="share-btn">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 4.9"/><path d="M14 11a5 5 0 0 0-7.1 0L4.5 13.4a5 5 0 0 0 7.1 7.1L13 19.1"/></svg>
+      <span class="share-btn-text">
+        <strong>复制网站链接</strong>
+        <small>把「贺卡工坊」分享给朋友，一起做贺卡。</small>
+      </span>
+    </button>
+  </div>
+
+  <details class="share-more">
+    <summary>想要一个「点开就能看」的链接？</summary>
+    <ol>
+      <li>先下载贺卡 HTML，把它改名为 <code>index.html</code>；</li>
+      <li>拖到 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">Netlify Drop</a>（免注册），或放进 GitHub Pages、任意静态托管；</li>
+      <li>把托管给你的网址发出去，朋友点开就是这张贺卡。</li>
+    </ol>
+    <p class="fine">网页是纯静态的，没有服务器，所以贺卡本身没法直接变成一个短链接；上传到静态托管是最省事的办法。</p>
+  </details>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script type="module" src="js/app.js"></script>
 </body>
