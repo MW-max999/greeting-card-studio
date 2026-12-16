@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>贺卡工坊 · 用照片和文字做一张会打开的互动贺卡</title>
+<meta name="description" content="上传一张照片，写下几句祝福，生成一张可下载、可分享的互动 3D 贺卡：烫金会跟着光走，点一下翻开是手写的心里话。全程在浏览器本地完成，图片不上传。">
+<meta name="theme-color" content="#faf6ee">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="6" width="48" height="52" rx="7" fill="#fbf6ea" stroke="#b58a3a" stroke-width="3"/><path d="M32 45c-9.5-6.2-14.5-11.4-14.5-17.6a7.4 7.4 0 0 1 14.5-3.1 7.4 7.4 0 0 1 14.5 3.1c0 6.2-5 11.4-14.5 17.6z" fill="#c4586a"/></svg>
+    <span class="brand-name">贺卡工坊<small>Greeting Card Studio</small></span>
+  </a>
+  <nav class="topbar-links" aria-label="链接">
+    <a href="https://github.com/MW-max999/greeting-card-studio" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main class="layout">
+  <div class="intro">
+    <p class="eyebrow">一张照片 · 几句心里话 · 一张会打开的贺卡</p>
+    <h1>把照片做成<br>一张会发光的立体贺卡</h1>
+    <p class="lede">正面在光里轻轻摆动，烫金跟着你的指尖走；点一下翻开，里面是手写体的祝福。做好的贺卡是<strong>一个 HTML 文件</strong>，双击就能看，也能直接发给朋友。</p>
+  </div>
+
+  <!-- ───────────── 左侧：编辑 ───────────── -->
+  <section class="editor" aria-label="制作贺卡">
+    <ol class="steps">
+      <!-- 1 照片 -->
+      <li class="panel">
+        <h2 class="panel-title"><span class="num">1</span>放一张照片</h2>
+        <div id="drop" class="dropzone" tabindex="0" role="button" aria-label="点击或拖入一张照片">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>
+          <p><strong>点击上传</strong>，或把照片拖到这里</p>
+          <p class="fine">JPG / PNG / WebP / GIF，会按所选形状自动居中裁切。图片只在你的浏览器里处理，不会上传到任何服务器。</p>
+          <input type="file" id="file" accept="image/*" hidden>
+        </div>
+        <div id="photoMeta" class="photo-meta" hidden>
+          <img id="photoThumb" alt="已选照片缩略图">
+          <div class="photo-info">
+            <strong id="photoName"></strong>
+            <span id="photoSpec"></span>
+          </div>
+          <button type="button" id="changePhoto" class="btn ghost small">换一张</button>
+        </div>
+        <p class="under-drop">没有现成的照片？<button type="button" id="sampleBtn" class="link-btn">用示例图试试</button></p>
+      </li>
+
+      <!-- 2 文字 -->
+      <li class="panel">
+        <h2 class="panel-title"><span class="num">2</span>写下祝福</h2>
+
+        <div class="field">
+          <label for="message">内页祝福语 <span class="req">翻开后手写在里面的话</span></label>
+          <textarea id="message" rows="5" placeholder="亲爱的妈妈：&#10;生日快乐！&#10;愿你被喜欢的一切&#10;每天都围着你&#10;爱你的，宁宁"></textarea>
+          <p class="field-hint" id="messageHint">换行会保留。一张卡大约能舒服地写下 60 个英文单词或 8 行左右的短句；中文每行建议不超过 8 个字。</p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="sign1">落款 · 第一行 <span class="opt">可选</span></label>
+            <input id="sign1" type="text" placeholder="永远爱你的" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="sign2">落款 · 第二行 <span class="opt">可选</span></label>
+            <input id="sign2" type="text" placeholder="宁宁" autocomplete="off">
+          </div>
+        </div>
+        <p class="field-hint">落款会用烫金压在卡片背面；不填的话，背面只印一行小小的卡片名。</p>
+
+        <details class="more">
+          <summary>封面标题、卡片名与无障碍描述</summary>
+          <div class="more-body">
+            <div class="field">
+              <label for="heading">封面标题 <span class="opt">可选</span></label>
+              <input id="heading" type="text" placeholder="生日快乐，妈妈" autocomplete="off">
+              <p class="field-hint">显示在贺卡上方的手写大字，也会成为网页标题。</p>
+            </div>
+            <div class="field">
+              <label for="subheading">副标题 <span class="opt">可选</span></label>
+              <input id="subheading" type="text" placeholder="点一下卡片，打开它" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="name">卡片名</label>
+              <input id="name" type="text" placeholder="花与烫金" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="alt">图片描述 <span class="req">读屏软件会念出来</span></label>
+              <input id="alt" type="text" placeholder="一张水彩插画：郁金香与鸢尾开在草地上" autocomplete="off">
+            </div>
+          </div>
+        </details>
+      </li>
+
+      <!-- 3 质感 -->
+      <li class="panel">
+        <h2 class="panel-title"><span class="num">3</span>挑一种质感</h2>
+
+        <div class="presets" role="group" aria-label="场合预设">
+          <span class="presets-label">按场合快速搭配：</span>
+          <button type="button" class="chip" data-preset="birthday">🎂 生日</button>
+          <button type="button" class="chip" data-preset="christmas">🎄 圣诞</button>
+          <button type="button" class="chip" data-preset="thanks">💌 感谢</button>
+          <button type="button" class="chip" data-preset="valentine">💝 情人节</button>
+        </div>
+
+        <fieldset class="field">
+          <legend>工艺</legend>
+          <div class="finish-grid" id="finishGrid">
+            <label class="finish-card">
+              <input type="radio" name="finish" value="foil" checked>
+              <span class="finish-body">
+                <span class="finish-name">烫金 <em>Foil</em></span>
+                <span class="finish-desc">插画、线稿、文字排版。把线条或选定颜色压成金箔，随光流动。</span>
+              </span>
+            </label>
+            <label class="finish-card">
+              <input type="radio" name="finish" value="paint">
+              <span class="finish-body">
+                <span class="finish-name">厚涂 <em>Paint</em></span>
+                <span class="finish-desc">油画、水粉、丙烯等有笔触的画。颜料的笔触立起来，跟着光发亮。</span>
+              </span>
+            </label>
+            <label class="finish-card">
+              <input type="radio" name="finish" value="print">
+              <span class="finish-body">
+                <span class="finish-name">冲印 <em>Print</em></span>
+                <span class="finish-desc">适合真实照片。哑光纸卡上印出来，可加一圈细金边。</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field" id="foilColourField">
+          <legend id="foilColourLegend">箔色</legend>
+          <div class="swatches" role="group" aria-label="箔的颜色">
+            <button type="button" class="swatch swatch-gold" data-foil="gold" aria-pressed="true" title="金色"></button>
+            <button type="button" class="swatch swatch-silver" data-foil="silver" aria-pressed="false" title="银色"></button>
+            <button type="button" class="swatch swatch-rose" data-foil="rose" aria-pressed="false" title="玫瑰金"></button>
+            <button type="button" class="swatch swatch-copper" data-foil="copper" aria-pressed="false" title="古铜"></button>
+            <button type="button" class="swatch swatch-pink" data-foil="pink" aria-pressed="false" title="粉色"></button>
+            <button type="button" class="swatch swatch-holo" data-foil="holo" aria-pressed="false" title="镭射"></button>
+          </div>
+          <p class="field-hint" id="foilColourHint"></p>
+        </fieldset>
+
+        <div class="field" id="foilOnField">
+          <label for="foilOn">哪些部分变成箔</label>
+          <select id="foilOn">
+            <option value="details">线条与暗部细节（插画、线稿、排版最常用）</option>
+            <option value="darks">最深的剪影（人物、树影等深色块）</option>
+            <option value="colour">指定一种颜色（例如图中的金字或花朵）</option>
+            <option value="none">不烫金，只保留原画</option>
+          </select>
+        </div>
+
+        <div class="field" id="pickRow" hidden>
+          <label for="pickHex">要烫金的那一种颜色</label>
+          <div class="pick-controls">
+            <input type="color" id="pickHex" value="#d6aa5c" aria-label="选择要烫金的颜色">
+            <span class="pick-hint" id="pickNote">在右边的图上点一下，取那个位置的颜色。</span>
+          </div>
+          <div class="pick-canvas-wrap">
+            <canvas id="pickCanvas" width="240" height="240" aria-label="点击图片取色"></canvas>
+          </div>
+        </div>
+
+        <div class="field checkbox-row" id="borderRow" hidden>
+          <label><input type="checkbox" id="border" checked> 在卡片四周压一圈细金边</label>
+        </div>
+
+        <fieldset class="field">
+          <legend>纸张</legend>
+          <div class="swatches" role="group" aria-label="纸张颜色">
+            <button type="button" class="swatch swatch-paper-white" data-paper="white" aria-pressed="false" title="纯白"></button>
+            <button type="button" class="swatch swatch-paper-cream" data-paper="cream" aria-pressed="true" title="奶油"></button>
+            <button type="button" class="swatch swatch-paper-blush" data-paper="blush" aria-pressed="false" title="胭脂粉"></button>
+            <button type="button" class="swatch swatch-paper-sage" data-paper="sage" aria-pressed="false" title="鼠尾草绿"></button>
+            <button type="button" class="swatch swatch-paper-sky" data-paper="sky" aria-pressed="false" title="天空蓝"></button>
+            <button type="button" class="swatch swatch-paper-midnight" data-paper="midnight" aria-pressed="false" title="午夜蓝"></button>
+            <label class="swatch custom-swatch" title="自定义纸张颜色">
+              <input type="color" id="paperCustom" value="#f6efe2" aria-label="自定义纸张颜色">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>卡片形状</legend>
+          <div class="seg" role="group" aria-label="卡片形状">
+            <button type="button" class="seg-btn" data-shape="portrait" aria-pressed="true">竖版 5:7</button>
+            <button type="button" class="seg-btn" data-shape="square" aria-pressed="false">方形 1:1</button>
+            <button type="button" class="seg-btn" data-shape="landscape" aria-pressed="false">横版 7:5</button>
+            <button type="button" class="seg-btn" data-shape="original" aria-pressed="false">原图比例</button>
+          </div>
+        </fieldset>
+      </li>
+
+      <!-- 4 动效 -->
+      <li class="panel">
+        <h2 class="panel-title"><span class="num">4</span>加点会动的小魔法 <span class="opt">可选</span></h2>
+        <div class="effects" role="group" aria-label="动效">
+          <button type="button" class="effect-chip" data-effect="snow" aria-pressed="false"><span class="fx">❄️</span>飘雪<small>冬天、圣诞</small></button>
+          <button type="button" class="effect-chip" data-effect="hearts" aria-pressed="false"><span class="fx">💗</span>爱心<small>爱意、生日、感谢</small></button>
+          <button type="button" class="effect-chip" data-effect="fireflies" aria-pressed="false"><span class="fx">✨</span>萤火<small>夏夜、梦境</small></button>
+          <button type="button" class="effect-chip" data-effect="shootingStars" aria-pressed="false"><span class="fx">🌠</span>流星<small>星空、夜晚</small></button>
+          <button type="button" class="effect-chip" data-effect="sparkle" aria-pressed="true"><span class="fx">🌟</span>箔光<small>箔面随光闪烁</small></button>
+        </div>
+        <p class="field-hint">挑一两个就好，太多会显得热闹过头。动效会直接叠加在照片上，不需要额外设置。</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ───────────── 右侧：预览 ───────────── -->
+  <aside class="preview-pane" aria-label="贺卡预览">
+    <div class="preview-card">
+      <div class="preview-head">
+        <div class="status" aria-live="polite">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">等待照片…</span>
+        </div>
+        <div class="preview-actions">
+          <button type="button" id="tryBtn" class="btn ghost small" disabled>新标签页试玩</button>
+          <button type="button" id="downloadBtn" class="btn primary" disabled>下载贺卡 HTML</button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="stage-empty" id="stageEmpty">
+          <svg viewBox="0 0 120 96" width="132" height="106" aria-hidden="true">
+            <rect x="12" y="14" width="96" height="68" rx="6" fill="#fffdf8" stroke="#e2d5bd" stroke-width="2"/>
+            <path d="M12 22 60 54l48-32" fill="none" stroke="#e2d5bd" stroke-width="2"/>
+            <path d="M60 66c-12-7.8-18-14.2-18-22a9.2 9.2 0 0 1 18-4 9.2 9.2 0 0 1 18 4c0 7.8-6 14.2-18 22z" fill="#e8c9a8"/>
+          </svg>
+          <p><strong>预览会出现在这里</strong></p>
+          <p class="fine">先在左边放一张照片，卡片就会立起来：<br>晃一晃鼠标看光走，点一下翻开。</p>
+        </div>
+        <iframe id="preview" title="贺卡预览" sandbox="allow-scripts allow-modals" hidden></iframe>
+      </div>
+      <p class="stage-note">预览就是最终文件本身。点一下卡片翻开，按住往左或往右拖，可以把卡片翻到背面。</p>
+    </div>
+
+    <details class="howto">
+      <summary>做好之后，怎么发给朋友？</summary>
+      <ol>
+        <li><strong>直接发文件</strong>：贺卡是一个自包含的 HTML，图片、字体和渲染器都在里面，对方用浏览器打开就能看，离线也行。</li>
+        <li><strong>发链接</strong>：把 HTML 传到 GitHub Pages、Netlify Drop 或任意静态托管（改名为 <code>index.html</code> 最方便），把链接发出去。</li>
+        <li>打开链接的人点一下卡片（或按 <kbd>O</kbd>）翻开，拖一下（或按 <kbd>T</kbd>）看背面；手机电脑都能玩。</li>
+      </ol>
+    </details>
+  </aside>
+</main>
+
+<footer class="footer">
+  <p>贺卡里的 3D 渲染器与制作工艺来自 <a href="https://github.com/annnguyentt/interactive-greeting-card-skill" target="_blank" rel="noopener">Ann Nguyen 的 Interactive Greeting Card</a>（MIT），字体 <a href="https://fonts.google.com/specimen/Caveat" target="_blank" rel="noopener">Caveat</a>（SIL OFL），基于 <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>（MIT）。</p>
+  <p class="footer-fine">本页面完全在你的浏览器中运行，不会把你上传的照片或文字发送到任何地方。用着开心就好。</p>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

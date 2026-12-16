@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" width="1200" height="1500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#171d3a"/>
+      <stop offset="0.38" stop-color="#34325f"/>
+      <stop offset="0.66" stop-color="#7c4c74"/>
+      <stop offset="0.86" stop-color="#d9877a"/>
+      <stop offset="1" stop-color="#f4b98d"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff7dc" stop-opacity="0.95"/>
+      <stop offset="0.38" stop-color="#ffe9a8" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3560"/>
+      <stop offset="1" stop-color="#1b2444"/>
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2947"/>
+      <stop offset="1" stop-color="#121a32"/>
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141c35"/>
+      <stop offset="1" stop-color="#0b1022"/>
+    </linearGradient>
+    <radialGradient id="window" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3c2"/>
+      <stop offset="0.6" stop-color="#ffd27a"/>
+      <stop offset="1" stop-color="#f2a54a"/>
+    </radialGradient>
+    <radialGradient id="windowGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd98a" stop-opacity="0.75"/>
+      <stop offset="0.5" stop-color="#ffb45e" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#ffb45e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7c9a8" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#f7c9a8" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#f7c9a8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 天空 -->
+  <rect width="1200" height="1500" fill="url(#sky)"/>
+
+  <!-- 星星 -->
+  <g fill="#fff6dc">
+    <circle cx="128" cy="146" r="3.4" opacity="0.9"/>
+    <circle cx="236" cy="262" r="2.2" opacity="0.7"/>
+    <circle cx="352" cy="118" r="2.8" opacity="0.85"/>
+    <circle cx="470" cy="214" r="1.9" opacity="0.6"/>
+    <circle cx="566" cy="92" r="3.1" opacity="0.9"/>
+    <circle cx="654" cy="176" r="1.8" opacity="0.55"/>
+    <circle cx="906" cy="112" r="2.6" opacity="0.8"/>
+    <circle cx="1032" cy="228" r="3.2" opacity="0.9"/>
+    <circle cx="1110" cy="120" r="2.0" opacity="0.65"/>
+    <circle cx="188" cy="392" r="2.1" opacity="0.55"/>
+    <circle cx="420" cy="356" r="2.4" opacity="0.6"/>
+    <circle cx="980" cy="356" r="1.9" opacity="0.5"/>
+    <circle cx="86" cy="560" r="2.2" opacity="0.45"/>
+    <circle cx="1112" cy="520" r="2.4" opacity="0.5"/>
+    <circle cx="306" cy="486" r="1.6" opacity="0.45"/>
+  </g>
+  <!-- 几颗带十字光芒的亮星 -->
+  <g stroke="#fff3cf" stroke-linecap="round" opacity="0.85">
+    <path d="M566 70v44M544 92h44" stroke-width="2.4"/>
+    <path d="M128 128v36M110 146h36" stroke-width="2"/>
+    <path d="M1032 208v40M1012 228h40" stroke-width="2.2"/>
+  </g>
+
+  <!-- 月亮 -->
+  <circle cx="790" cy="420" r="300" fill="url(#moonGlow)"/>
+  <circle cx="790" cy="420" r="128" fill="#fff3cf"/>
+  <circle cx="752" cy="388" r="22" fill="#f4e2b4" opacity="0.75"/>
+  <circle cx="834" cy="452" r="30" fill="#f4e2b4" opacity="0.6"/>
+  <circle cx="804" cy="356" r="12" fill="#f4e2b4" opacity="0.6"/>
+
+  <!-- 远山 -->
+  <path d="M0 880 C 140 800 250 820 360 862 C 470 902 560 842 690 820 C 820 798 960 838 1080 804 C 1140 788 1180 790 1200 796 L1200 1500 L0 1500 Z" fill="url(#hillFar)"/>
+  <!-- 薄雾 -->
+  <rect x="0" y="820" width="1200" height="180" fill="url(#mist)"/>
+
+  <!-- 中景山丘 -->
+  <path d="M0 1040 C 170 970 320 952 500 1004 C 660 1050 800 1010 960 972 C 1060 948 1140 952 1200 966 L1200 1500 L0 1500 Z" fill="url(#hillMid)"/>
+
+  <!-- 小木屋 -->
+  <g transform="translate(452 872)">
+    <circle cx="104" cy="112" r="190" fill="url(#windowGlow)"/>
+    <rect x="40" y="92" width="128" height="96" fill="#0d1326"/>
+    <path d="M22 96 L104 34 L186 96 Z" fill="#0a0f20"/>
+    <rect x="146" y="30" width="18" height="46" fill="#0a0f20"/>
+    <path d="M146 30 q -26 -10 -34 6 q 16 10 34 -6 Z" fill="#0a0f20"/>
+    <rect x="62" y="106" width="34" height="22" rx="2" fill="#0a0f20"/>
+    <rect x="114" y="106" width="34" height="22" rx="2" fill="#0a0f20"/>
+    <rect x="67" y="110" width="24" height="14" rx="1" fill="url(#window)"/>
+    <rect x="119" y="110" width="24" height="14" rx="1" fill="url(#window)"/>
+    <rect x="90" y="150" width="26" height="38" rx="2" fill="#070b18"/>
+    <!-- 屋前栅栏 -->
+    <g stroke="#0a0f20" stroke-width="5" stroke-linecap="round">
+      <path d="M6 188v-26M22 188v-26M38 188v-26M54 188v-26"/>
+      <path d="M0 176h62"/>
+    </g>
+  </g>
+
+  <!-- 松树（中景） -->
+  <g fill="#0e1730">
+    <path d="M236 1030 L196 1114 H276 Z"/>
+    <path d="M236 986 L204 1058 H268 Z"/>
+    <path d="M236 954 L212 1010 H260 Z"/>
+    <rect x="231" y="1112" width="10" height="26"/>
+
+    <path d="M322 1058 L290 1128 H354 Z"/>
+    <path d="M322 1020 L296 1080 H348 Z"/>
+    <path d="M322 992 L302 1038 H342 Z"/>
+    <rect x="318" y="1126" width="8" height="22"/>
+
+    <path d="M930 1016 L892 1094 H968 Z"/>
+    <path d="M930 976 L902 1042 H958 Z"/>
+    <path d="M930 946 L909 998 H951 Z"/>
+    <rect x="925" y="1092" width="10" height="24"/>
+
+    <path d="M1030 986 L992 1064 H1068 Z"/>
+    <path d="M1030 946 L1002 1012 H1058 Z"/>
+    <path d="M1030 916 L1009 968 H1051 Z"/>
+    <rect x="1025" y="1062" width="10" height="24"/>
+  </g>
+
+  <!-- 近景山丘 -->
+  <path d="M0 1188 C 180 1128 360 1122 560 1168 C 740 1208 900 1168 1060 1132 C 1120 1118 1170 1118 1200 1122 L1200 1500 L0 1500 Z" fill="url(#hillNear)"/>
+
+  <!-- 近景草丛与小径 -->
+  <g stroke="#0a0f20" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.9">
+    <path d="M140 1218 q 6 -30 22 -44"/>
+    <path d="M168 1222 q -2 -26 6 -46"/>
+    <path d="M712 1214 q 8 -26 24 -38"/>
+    <path d="M744 1218 q 0 -22 10 -40"/>
+    <path d="M1010 1188 q 6 -26 20 -40"/>
+  </g>
+  <path d="M560 1220 C 640 1270 708 1344 760 1500 L 960 1500 C 880 1352 760 1250 640 1206 Z" fill="#1a2138" opacity="0.7"/>
+
+  <!-- 触手可及的暖光点点 -->
+  <g fill="#ffd98a">
+    <circle cx="606" cy="1120" r="6" opacity="0.9"/>
+    <circle cx="628" cy="1164" r="4" opacity="0.7"/>
+    <circle cx="588" cy="1176" r="3" opacity="0.6"/>
+    <circle cx="662" cy="1132" r="5" opacity="0.8"/>
+    <circle cx="690" cy="1180" r="3.4" opacity="0.55"/>
+    <circle cx="548" cy="1150" r="4" opacity="0.6"/>
+    <circle cx="520" cy="1196" r="3" opacity="0.5"/>
+  </g>
+</svg>
