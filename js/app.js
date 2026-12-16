@@ -1,4 +1,16 @@
 import { loadAssets, buildCard, processImage, cardSize, cutBox } from './builder.js';
+import {
+  loadToken,
+  saveToken,
+  clearToken,
+  loadHistory,
+  addHistory,
+  newId,
+  publishCard,
+  waitForPages,
+  OWNER,
+  REPO,
+} from './publish.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -20,6 +32,27 @@ const els = {
   shareCopy: $('#shareCopy'),
   shareClose: $('#shareClose'),
   shareSize: $('#shareSize'),
+  sharePublish: $('#sharePublish'),
+  publishPanel: $('#publishPanel'),
+  publishSetup: $('#publishSetup'),
+  publishToken: $('#publishToken'),
+  publishSave: $('#publishSave'),
+  publishBusy: $('#publishBusy'),
+  publishProgress: $('#publishProgress'),
+  publishDone: $('#publishDone'),
+  publishLink: $('#publishLink'),
+  publishCopy: $('#publishCopy'),
+  publishOpen: $('#publishOpen'),
+  publishNote: $('#publishNote'),
+  publishAgain: $('#publishAgain'),
+  publishError: $('#publishError'),
+  publishErrorText: $('#publishErrorText'),
+  publishRetry: $('#publishRetry'),
+  publishReset: $('#publishReset'),
+  publishManage: $('#publishManage'),
+  publishForget: $('#publishForget'),
+  shareHistory: $('#shareHistory'),
+  shareHistoryList: $('#shareHistoryList'),
   toast: $('#toast'),
   drop: $('#drop'),
   file: $('#file'),
@@ -585,6 +618,40 @@ function wireEvents() {
   els.shareDialog.addEventListener('click', (ev) => {
     if (ev.target === els.shareDialog) closeShare(); // 点遮罩关闭
   });
+
+  // 生成贺卡链接（发布到 GitHub Pages）
+  els.sharePublish.addEventListener('click', startPublish);
+  els.publishSave.addEventListener('click', saveTokenAndPublish);
+  els.publishToken.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') saveTokenAndPublish();
+  });
+  els.publishCopy.addEventListener('click', async () => {
+    const ok = await copyText(els.publishLink.value);
+    toast(ok ? '链接已复制，发给朋友吧' : '复制失败，请手动选中链接复制');
+  });
+  els.publishLink.addEventListener('focus', () => els.publishLink.select());
+  els.publishAgain.addEventListener('click', () => {
+    setPublishView('idle');
+    startPublish();
+  });
+  els.publishRetry.addEventListener('click', () => {
+    const token = loadToken();
+    if (token) runPublish(token);
+    else setPublishView('setup');
+  });
+  els.publishReset.addEventListener('click', () => {
+    clearToken();
+    syncTokenUI();
+    els.publishToken.value = '';
+    setPublishView('setup');
+    els.publishToken.focus();
+  });
+  els.publishForget.addEventListener('click', () => {
+    clearToken();
+    syncTokenUI();
+    setPublishView('idle');
+    toast('已清除这台设备上保存的 GitHub 令牌');
+  });
 }
 
 /* ─────────────────────────────── 下载与分享 ───────────────────────────── */
@@ -612,6 +679,11 @@ function openShare() {
   const file = cardFile();
   const canShareFiles = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
   els.shareFile.disabled = !file;
+  // 每次重新打开面板都回到主操作；正在发布时保留发布进度
+  if (!publishing) setPublishView('idle');
+  els.sharePublish.disabled = !file || publishing;
+  renderHistory();
+  syncTokenUI();
   els.shareSize.textContent = file ? (file.size / 1048576).toFixed(2) : '—';
   els.shareFileNote.textContent = !file
     ? '先在左边放一张照片、把贺卡做好，就能把文件发出去。'
@@ -698,6 +770,141 @@ function toast(text) {
   toastTimer = window.setTimeout(() => {
     delete els.toast.dataset.show;
   }, 2800);
+}
+
+/* ─────────────────────────────── 生成贺卡链接 ─────────────────────────── */
+
+let publishing = false;
+
+function syncTokenUI() {
+  els.publishManage.hidden = !loadToken() || publishing;
+}
+
+function setPublishView(view) {
+  els.publishPanel.hidden = view === 'idle';
+  els.publishSetup.hidden = view !== 'setup';
+  els.publishBusy.hidden = view !== 'busy';
+  els.publishDone.hidden = view !== 'done';
+  els.publishError.hidden = view !== 'error';
+  els.sharePublish.disabled = view !== 'idle' || !state.built;
+  syncTokenUI();
+}
+
+function publishErrorMessage(err) {
+  if (!err) return '发布失败，请稍后再试。';
+  if (err.kind === 'network') return '连不上 GitHub（api.github.com），请检查网络后再试。';
+  if (err.status === 401) return '令牌无效或已过期，请重新生成一个 GitHub 令牌。';
+  if (err.status === 403)
+    return '这个令牌没有写入权限：需要把 Contents 设为 Read and write；也可能是触发了 GitHub 的限流，稍后再试。';
+  if (err.status === 404)
+    return `这个令牌访问不到 ${OWNER}/${REPO} 仓库：请确认仓库访问里勾选了 greeting-card-studio，并给它 Contents 权限。`;
+  if (err.status === 422) return '提交被 GitHub 拒绝了，通常稍等几秒重试就好。';
+  return '发布失败：' + (err.message || err);
+}
+
+/** 发布后的贺卡网址：当前站点目录下的 cards/<id>.html（线上就是 …/greeting-card-studio/cards/<id>.html）。 */
+function cardLink(id) {
+  return new URL(`cards/${id}.html`, new URL('.', location.href)).href;
+}
+
+function startPublish() {
+  if (!state.built) {
+    toast('先在左边放一张照片，把贺卡做好');
+    return;
+  }
+  const token = loadToken();
+  if (!token) {
+    els.publishToken.value = '';
+    setPublishView('setup');
+    window.setTimeout(() => els.publishToken.focus(), 60);
+    return;
+  }
+  runPublish(token);
+}
+
+function saveTokenAndPublish() {
+  const token = els.publishToken.value.trim();
+  if (!/^(github_pat_|ghp_|gho_|ghu_|ghs_|ghr_)[A-Za-z0-9_]+$/.test(token)) {
+    toast('请粘贴 GitHub 令牌（github_pat_… 或 ghp_…）');
+    els.publishToken.focus();
+    return;
+  }
+  saveToken(token);
+  syncTokenUI();
+  runPublish(token);
+}
+
+async function runPublish(token) {
+  if (publishing || !state.built) return;
+  publishing = true;
+  const html = state.built.html; // 发布的是点下按钮时的版本
+  const id = newId();
+  const name = els.name.value.trim() || els.heading.value.trim() || '贺卡';
+  setPublishView('busy');
+  els.publishProgress.textContent = '正在上传贺卡…';
+  try {
+    const { commit } = await publishCard({ token, html, id });
+    els.publishProgress.textContent = '正在等 GitHub Pages 部署…（通常 30–60 秒）';
+    const status = await waitForPages(token, commit, (s) => {
+      els.publishProgress.textContent =
+        s === 'building' ? 'GitHub Pages 正在部署…（通常 30–60 秒）' : 'GitHub Pages 正在排队…';
+    });
+    const url = cardLink(id);
+    addHistory({ id, url, name, at: Date.now() });
+    renderHistory();
+    els.publishLink.value = url;
+    els.publishOpen.href = url;
+    els.publishNote.textContent =
+      {
+        built: '已经上线了，点「打开贺卡」就能看；这个链接指向这次发布的内容。',
+        errored: '链接已经生成，但 GitHub Pages 这次构建失败了；过一会儿可以再生成一次。',
+        unknown: '链接已生成。GitHub Pages 通常要 30–60 秒部署，稍等一会儿再打开。',
+        timeout: '链接已生成，Pages 还在部署中，再等半分钟应该就能打开了。',
+      }[status] || '链接已生成。';
+    publishing = false;
+    setPublishView('done');
+  } catch (err) {
+    console.error(err);
+    els.publishErrorText.textContent = publishErrorMessage(err);
+    els.publishRetry.hidden = !loadToken();
+    els.publishReset.hidden = !(err.status === 401 || err.status === 403 || err.status === 404);
+    publishing = false;
+    setPublishView('error');
+  }
+}
+
+function renderHistory() {
+  const list = loadHistory().filter((item) => item && item.url);
+  els.shareHistory.hidden = !list.length;
+  els.shareHistoryList.textContent = '';
+  for (const item of list) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = item.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = item.name || item.id || '贺卡';
+    a.title = item.url;
+    const time = document.createElement('span');
+    time.textContent = formatWhen(item.at);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'link-btn';
+    btn.textContent = '复制';
+    btn.addEventListener('click', async () => {
+      const ok = await copyText(item.url);
+      toast(ok ? '链接已复制' : '复制失败，请手动复制');
+    });
+    li.append(a, time, btn);
+    els.shareHistoryList.append(li);
+  }
+}
+
+function formatWhen(at) {
+  if (!at) return '';
+  const d = new Date(at);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 function outputFileName() {

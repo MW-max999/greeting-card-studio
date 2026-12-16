@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>贺卡工坊 · 用照片和文字做一张会打开的互动贺卡</title>
-<meta name="description" content="上传一张照片，写下几句祝福，生成一张可下载、可分享的互动 3D 贺卡：烫金会跟着光走，点一下翻开是手写的心里话。全程在浏览器本地完成，图片不上传。">
+<meta name="description" content="上传一张照片，写下几句祝福，生成一张可下载、可分享的互动 3D 贺卡：烫金会跟着光走，点一下翻开是手写的心里话。在浏览器本地制作，还能一键发布成链接分享给朋友。">
 <meta name="theme-color" content="#faf6ee">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="styles.css">
@@ -38,7 +38,7 @@
         <div id="drop" class="dropzone" tabindex="0" role="button" aria-label="点击或拖入一张照片">
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>
           <p><strong>点击上传</strong>，或把照片拖到这里</p>
-          <p class="fine">JPG / PNG / WebP / GIF，会按所选形状自动居中裁切。图片只在你的浏览器里处理，不会上传到任何服务器。</p>
+          <p class="fine">JPG / PNG / WebP / GIF，会按所选形状自动居中裁切。图片只在你的浏览器里处理；只有你主动点「生成贺卡链接」时，贺卡才会提交到你自己的 GitHub 仓库。</p>
           <input type="file" id="file" accept="image/*" hidden>
         </div>
         <div id="photoMeta" class="photo-meta" hidden>
@@ -249,7 +249,7 @@
       <summary>做好之后，怎么发给朋友？</summary>
       <ol>
         <li><strong>直接发文件</strong>：点「分享」→「发送贺卡文件」。手机上会打开系统分享面板，微信、邮件都能发；贺卡是一个自包含的 HTML，对方用浏览器打开就能看，离线也行。</li>
-        <li><strong>发链接</strong>：把 HTML 传到 GitHub Pages、Netlify Drop 或任意静态托管（改名为 <code>index.html</code> 最方便），把链接发出去。</li>
+        <li><strong>发链接</strong>：点「分享」→「生成贺卡链接」，贺卡会发布到你的 GitHub Pages，得到一个能直接打开的网址（首次需要粘贴一次 GitHub 令牌，之后一点就发布）。</li>
         <li>打开链接的人点一下卡片（或按 <kbd>O</kbd>）翻开，拖一下（或按 <kbd>T</kbd>）看背面；手机电脑都能玩。</li>
       </ol>
     </details>
@@ -258,7 +258,7 @@
 
 <footer class="footer">
   <p>贺卡里的 3D 渲染器与制作工艺来自 <a href="https://github.com/annnguyentt/interactive-greeting-card-skill" target="_blank" rel="noopener">Ann Nguyen 的 Interactive Greeting Card</a>（MIT），字体 <a href="https://fonts.google.com/specimen/Caveat" target="_blank" rel="noopener">Caveat</a>（SIL OFL），基于 <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>（MIT）。</p>
-  <p class="footer-fine">本页面完全在你的浏览器中运行，不会把你上传的照片或文字发送到任何地方。用着开心就好。</p>
+  <p class="footer-fine">页面平时完全在你的浏览器中运行；只有你主动点「生成贺卡链接」并设置 GitHub 令牌时，贺卡才会提交到你自己的仓库。用着开心就好。</p>
 </footer>
 
 <dialog id="shareDialog" class="share-dialog" aria-labelledby="shareTitle">
@@ -267,6 +267,13 @@
   <p class="share-lede">贺卡是一个自包含的 HTML 文件（约 <strong id="shareSize">1.0</strong> MB）：照片、字体和 3D 渲染器都在里面，双击就能看，离线也行。</p>
 
   <div class="share-actions">
+    <button type="button" id="sharePublish" class="share-btn share-btn-primary">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a5 5 0 0 0 7.1 0l1.4-1.4a5 5 0 0 0-7.1-7.1l-.8.8"/><path d="M14 10.5a5 5 0 0 0-7.1 0l-1.4 1.4a5 5 0 0 0 7.1 7.1l.8-.8"/><path d="M9 15h6"/></svg>
+      <span class="share-btn-text">
+        <strong>生成贺卡链接<em>推荐</em></strong>
+        <small>发布到 GitHub Pages，得到一个点开就能看这张贺卡的网址。</small>
+      </span>
+    </button>
     <button type="button" id="shareFile" class="share-btn">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.8 18-3.7-7.5L3 9.8 21 3z"/></svg>
       <span class="share-btn-text">
@@ -283,14 +290,67 @@
     </button>
   </div>
 
+  <!-- 生成链接：首次需要一次 GitHub 令牌；之后一点就发布 -->
+  <div id="publishPanel" class="pub" hidden>
+    <div id="publishSetup" class="pub-view" hidden>
+      <p class="pub-intro">第一次生成链接，需要给本站一个 GitHub 令牌（只需要设置一次，保存在这台设备的浏览器里）。</p>
+      <ol class="pub-steps">
+        <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 新建令牌</a>，名字随意，有效期建议 90 天。</li>
+        <li>Repository access 选 <strong>Only select repositories</strong>，勾选 <code>greeting-card-studio</code>。</li>
+        <li>Repository permissions 里把 <strong>Contents</strong> 设为 <strong>Read and write</strong>；想看到部署进度，再把 <strong>Pages</strong> 设为 Read。</li>
+        <li>点 Generate token，复制 <code>github_pat_…</code> 粘贴到下面。</li>
+      </ol>
+      <div class="pub-token-row">
+        <input id="publishToken" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" aria-label="GitHub 令牌">
+        <button type="button" id="publishSave" class="btn primary small">保存并生成链接</button>
+      </div>
+      <p class="pub-fine">令牌只保存在这台设备的 localStorage，只会发往 api.github.com。发布只是在仓库里新增一个 <code>cards/&lt;id&gt;.html</code> 文件，不碰别的。</p>
+    </div>
+
+    <div id="publishBusy" class="pub-view pub-busy" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <p id="publishProgress">正在上传贺卡…</p>
+    </div>
+
+    <div id="publishDone" class="pub-view" hidden>
+      <p class="pub-ok"><span aria-hidden="true">✓</span> 链接已生成</p>
+      <div class="pub-link-row">
+        <textarea id="publishLink" rows="2" readonly spellcheck="false" aria-label="贺卡链接"></textarea>
+        <button type="button" id="publishCopy" class="btn primary small">复制</button>
+      </div>
+      <p class="pub-fine" id="publishNote"></p>
+      <div class="pub-done-actions">
+        <a id="publishOpen" class="btn ghost small" href="#" target="_blank" rel="noopener">打开贺卡</a>
+        <button type="button" id="publishAgain" class="btn ghost small">再生成一个</button>
+      </div>
+    </div>
+
+    <div id="publishError" class="pub-view" hidden>
+      <p id="publishErrorText" class="pub-error"></p>
+      <div class="pub-done-actions">
+        <button type="button" id="publishRetry" class="btn primary small">重试</button>
+        <button type="button" id="publishReset" class="btn ghost small">重新设置令牌</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="share-history" id="shareHistory" hidden>
+    <p class="share-history-title">最近生成的链接</p>
+    <ul id="shareHistoryList"></ul>
+  </div>
+
+  <p class="pub-manage" id="publishManage" hidden>
+    <span>已在这台设备保存 GitHub 令牌</span>
+    <button type="button" id="publishForget" class="link-btn">清除</button>
+  </p>
+
   <details class="share-more">
-    <summary>想要一个「点开就能看」的链接？</summary>
-    <ol>
-      <li>先下载贺卡 HTML，把它改名为 <code>index.html</code>；</li>
-      <li>拖到 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">Netlify Drop</a>（免注册），或放进 GitHub Pages、任意静态托管；</li>
-      <li>把托管给你的网址发出去，朋友点开就是这张贺卡。</li>
-    </ol>
-    <p class="fine">网页是纯静态的，没有服务器，所以贺卡本身没法直接变成一个短链接；上传到静态托管是最省事的办法。</p>
+    <summary>关于生成的链接</summary>
+    <ul>
+      <li>链接指向<strong>发布那一刻</strong>的贺卡；改了照片或祝福语，需要再点一次「生成贺卡链接」。</li>
+      <li>文件会放在仓库的 <code>cards/</code> 目录，想删掉就去 GitHub 上删除对应文件。</li>
+      <li>不想用 GitHub 令牌？也可以下载 HTML，改名为 <code>index.html</code> 拖到 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">Netlify Drop</a> 或任意静态托管。</li>
+    </ul>
   </details>
 </dialog>
 
